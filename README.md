@@ -2,7 +2,7 @@
 
 SmartCV is a local web application that compares a resume with a job description using Natural Language Processing (NLP) and Machine Learning techniques.
 
-> **Status: in development.** Milestone 1 of 9 is complete. Sections below marked *planned* describe features that are not built yet.
+> **Status: in development.** Milestones 1 and 2 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
 
 ![SmartCV home page](screenshots/home.png)
 
@@ -13,13 +13,13 @@ SmartCV is a local web application that compares a resume with a job description
 - [Objectives](#objectives)
 - [Features](#features)
 - [Technologies](#technologies)
-- [How it works](#how-it-works-planned)
+- [How it works](#how-it-works)
 - [NLP techniques](#nlp-techniques-planned)
 - [Architecture](#architecture-planned)
 - [Folder structure](#folder-structure)
 - [Installation](#installation)
 - [Running the application](#running-the-application)
-- [Example usage](#example-usage-planned)
+- [Example usage](#example-usage)
 - [Screenshots](#screenshots)
 - [Results and key capabilities](#results-and-key-capabilities)
 - [Limitations](#limitations)
@@ -47,7 +47,7 @@ Job seekers often send the same resume to many employers without knowing how wel
 | Feature | Milestone | Status |
 | --- | :---: | --- |
 | Project setup, Home page and About page | 1 | Done |
-| Resume upload (PDF, DOCX or pasted text) | 2 | Planned |
+| Resume upload (PDF, DOCX or pasted text) and job description input | 2 | Done |
 | Text preprocessing and keyword extraction | 3 | Planned |
 | Match score with TF-IDF and cosine similarity | 4 | Planned |
 | Skill gap analysis | 5 | Planned |
@@ -68,9 +68,11 @@ Job seekers often send the same resume to many employers without knowing how wel
 | Report export | ReportLab |
 | Testing | pytest |
 
-## How it works (planned)
+## How it works
 
-1. Extract the text from the resume.
+Step 1 works today. The other steps are planned.
+
+1. Extract the text from the resume and check that both texts are long enough.
 2. Clean the resume and job description text.
 3. Convert both texts to TF-IDF vectors and measure their cosine similarity.
 4. Look for skills from an editable skills dictionary in both texts.
@@ -109,8 +111,9 @@ flowchart LR
 SmartCV/
 ├── app.py               Entry point, navigation and Home page
 ├── requirements.txt     Python packages
+├── pytest.ini           Test settings
 ├── .streamlit/          Theme and app settings
-├── modules/             Analysis code (added from milestone 2)
+├── modules/             Analysis code (currently resume_parser.py)
 ├── pages/               One file for each app page
 ├── assets/              Logo
 ├── screenshots/         Screenshots of the running app
@@ -150,29 +153,50 @@ To run the tests:
 python -m pytest
 ```
 
-## Example usage (planned)
+## Example usage
 
-1. Open **Resume Analyzer** and add a resume.
-2. Paste a job description.
-3. Open the dashboard to see the match score, missing skills and suggestions.
+1. Open **Resume Analyzer** in the sidebar.
+2. Upload a PDF or DOCX resume, or choose **Paste text**.
+3. Open **Check the extracted text** to confirm that the file was read correctly.
+4. Paste a job description and select **Save resume and job**.
+5. To try another job, replace only the job description. The resume is kept until you close or reload the app.
+
+The match score, missing skills and suggestions are planned for later milestones.
 
 ## Screenshots
 
 All screenshots are taken from the running application. More are added as each page is completed.
 
-| Home | About |
-| --- | --- |
-| ![Home page](screenshots/home.png) | ![About page](screenshots/about.png) |
+The resume shown belongs to a fictional person.
+
+### Home
+
+![Home page](screenshots/home.png)
+
+### Resume Analyzer
+
+![Resume Analyzer page with an uploaded resume and a job description](screenshots/resume_upload.png)
+
+### About
+
+![About page](screenshots/about.png)
 
 ## Results and key capabilities
 
-The app currently has a working Home page, About page and sidebar navigation. Results will be added once the analysis features are built.
+SmartCV can currently:
+
+- Read text from PDF files and from DOCX headers, paragraphs and tables.
+- Explain what to do when a file is empty, damaged, scanned, password protected or of the wrong type.
+- Reuse one resume with different job descriptions.
+
+Analysis results will be added once those features are built.
 
 ## Limitations
 
 - The match score will measure text similarity. It will not be the probability of being hired.
 - Rule-based skill matching can only find skills listed in the dictionary.
 - Scanned resumes will not be readable, because SmartCV does not include optical character recognition (OCR).
+- Text inside Word text boxes is not read, and PDFs with several columns may be read in an unexpected order.
 - The first version is designed for English text.
 
 ## Future improvements

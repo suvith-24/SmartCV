@@ -1,0 +1,128 @@
+"""Resume Analyzer page: add a resume and a job description."""
+
+import streamlit as st
+
+from modules.resume_parser import (
+    MIN_JOB_WORDS,
+    MIN_RESUME_WORDS,
+    SUPPORTED_TYPES,
+    ResumeError,
+    clean_text,
+    count_words,
+    extract_text,
+)
+
+UPLOAD = "Upload a file"
+PASTE = "Paste text"
+
+# Streamlit forgets what was typed when the user opens another page.
+# Values saved under these names stay available to every page.
+saved = st.session_state
+saved.setdefault("resume_text", "")
+saved.setdefault("resume_source", "")
+saved.setdefault("job_title", "")
+saved.setdefault("job_description", "")
+
+
+def get_uploaded_resume() -> tuple[str, str]:
+    """Show the file uploader. Return the resume text and its source."""
+    file = st.file_uploader(
+        "Resume file",
+        type=SUPPORTED_TYPES,
+        help="PDF or DOCX, up to 10 MB. Scanned images cannot be read.",
+    )
+    if file is None:
+        if saved.resume_text:
+            st.info(
+                f"Using your saved resume ({saved.resume_source}). "
+                "Upload a file to replace it."
+            )
+        return saved.resume_text, saved.resume_source
+
+    try:
+        text = extract_text(file.name, file.getvalue())
+    except ResumeError as error:
+        st.error(str(error))
+        return "", ""
+
+    st.success(f"Read {count_words(text)} words from {file.name}.")
+    with st.expander("Check the extracted text"):
+        st.text(text)
+    return text, file.name
+
+
+def get_pasted_resume() -> tuple[str, str]:
+    """Show a text box for the resume. Return its text and source."""
+    text = st.text_area(
+        "Resume text",
+        value=saved.resume_text,
+        height=300,
+        placeholder="Paste your full resume here.",
+    )
+    return clean_text(text), "pasted text"
+
+
+def find_problems(resume_text: str, job_description: str) -> list[str]:
+    """Return a message for each input that is missing or too short."""
+    problems = []
+    if not resume_text:
+        problems.append("Add a readable resume.")
+    elif count_words(resume_text) < MIN_RESUME_WORDS:
+        problems.append(
+            f"Your resume is too short. Add at least {MIN_RESUME_WORDS} words."
+        )
+    if not job_description:
+        problems.append("Paste a job description.")
+    elif count_words(job_description) < MIN_JOB_WORDS:
+        problems.append(
+            "The job description is too short. "
+            f"Add at least {MIN_JOB_WORDS} words."
+        )
+    return problems
+
+
+st.title("Resume Analyzer")
+st.write(
+    "Add your resume and a job description. To try another job later, keep the "
+    "same resume and replace only the job description."
+)
+
+resume_column, job_column = st.columns(2, gap="large")
+
+with resume_column:
+    st.header("Your resume", divider="gray")
+    method = st.radio("How do you want to add it?", [UPLOAD, PASTE], horizontal=True)
+    if method == UPLOAD:
+        resume_text, resume_source = get_uploaded_resume()
+    else:
+        resume_text, resume_source = get_pasted_resume()
+
+with job_column:
+    st.header("Job description", divider="gray")
+    job_title = st.text_input(
+        "Job title (optional)", value=saved.job_title, placeholder="Data Analyst"
+    )
+    job_description = clean_text(
+        st.text_area(
+            "Job description text",
+            value=saved.job_description,
+            height=300,
+            placeholder="Paste the full job description here.",
+        )
+    )
+
+if st.button("Save resume and job", type="primary"):
+    problems = find_problems(resume_text, job_description)
+    if problems:
+        for problem in problems:
+            st.error(problem)
+    else:
+        saved.resume_text = resume_text
+        saved.resume_source = resume_source
+        saved.job_title = job_title.strip()
+        saved.job_description = job_description
+        st.success(
+            f"Saved. Resume: {count_words(resume_text)} words. "
+            f"Job description: {count_words(job_description)} words. "
+            "The analysis itself is added in the next milestones."
+        )

@@ -16,6 +16,9 @@ STEPS = [
     ("3. Review the results", "See your match score, skill gaps and suggestions."),
 ]
 
+# Milestones finished so far. Update this number after each one.
+COMPLETED_MILESTONE = 2
+
 # (feature, what it does, milestone in which it is built)
 FEATURES = [
     ("Resume upload", "Read text from PDF and DOCX files", 2),
@@ -46,12 +49,18 @@ def show_home() -> None:
 
     st.header("Features", divider="gray")
     st.info(
-        "SmartCV is being built in milestones. These features are planned "
-        "and will appear in the sidebar as they are finished."
+        "SmartCV is being built in milestones. Planned features appear in "
+        "the sidebar as they are finished."
     )
     st.table(
         [
-            {"Feature": name, "What it does": description, "Milestone": number}
+            {
+                "Feature": name,
+                "What it does": description,
+                "Status": "Available"
+                if number <= COMPLETED_MILESTONE
+                else f"Planned (milestone {number})",
+            }
             for name, description, number in FEATURES
         ]
     )
@@ -73,6 +82,11 @@ def main() -> None:
     page = st.navigation(
         [
             st.Page(show_home, title="Home", icon=":material/home:", default=True),
+            st.Page(
+                "pages/1_Resume_Analyzer.py",
+                title="Resume Analyzer",
+                icon=":material/description:",
+            ),
             st.Page("pages/5_About.py", title="About", icon=":material/info:"),
         ]
     )
