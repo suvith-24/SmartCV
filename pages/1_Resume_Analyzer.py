@@ -190,7 +190,8 @@ if st.button("Analyze", type="primary"):
         saved.job_description = job_description
         st.success(
             f"Analyzed a resume of {count_words(resume_text)} words and a job "
-            f"description of {count_words(job_description)} words."
+            f"description of {count_words(job_description)} words. Open Skill Gap "
+            "Analysis in the sidebar to compare the skills."
         )
 
 if saved.resume_text and saved.job_description:

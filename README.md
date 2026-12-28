@@ -2,7 +2,7 @@
 
 SmartCV is a local web application that compares a resume with a job description using Natural Language Processing (NLP) and Machine Learning techniques.
 
-> **Status: in development.** Milestones 1 to 4 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
+> **Status: in development.** Milestones 1 to 5 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
 
 ![SmartCV home page](screenshots/home.png)
 
@@ -50,7 +50,7 @@ Job seekers often send the same resume to many employers without knowing how wel
 | Resume upload (PDF, DOCX or pasted text) and job description input | 2 | Done |
 | Text preprocessing and keyword analysis | 3 | Done |
 | Match score with TF-IDF and cosine similarity | 4 | Done |
-| Skill gap analysis | 5 | Planned |
+| Skill gap analysis and skill coverage | 5 | Done |
 | Interactive dashboard | 6 | Planned |
 | Resume section analysis and recommendations | 7 | Planned |
 | PDF report and multiple job comparison | 8 | Planned |
@@ -70,7 +70,7 @@ Job seekers often send the same resume to many employers without knowing how wel
 
 ## How it works
 
-Steps 1 to 4 work today. The other steps are planned.
+Steps 1 to 5 work today. The other steps are planned.
 
 1. Extract the text from the resume and check that both texts are long enough.
 2. Clean the resume and job description text.
@@ -90,10 +90,12 @@ Used today:
 - **Keyword extraction:** ranking terms by how often they appear. If two terms are tied, names such as Python come first. Two neighbouring words count as a phrase if they are repeated, or if both are written like names, as in "Power BI".
 - **TF-IDF:** turning each text into word weights with Scikit-learn. A word used often in a text weighs more, and a word that appears in both texts weighs less.
 - **Cosine similarity:** comparing the two sets of weights. The result is 0% if the texts share no words, and 100% if they use the same words in the same proportions.
+- **Rule-based skill matching:** finding skills from a dictionary with regular expressions. Only whole names match, so "Java" is not found in "JavaScript". Capitals must match for names that are also everyday words, such as Go and Excel.
+- **Skill coverage:** the number of matched skills divided by the number of skills in the job description.
 
 Planned:
 
-- **Rule-based matching:** finding skills and resume sections with a transparent list of terms.
+- **Section detection:** finding common resume sections with a transparent list of headings.
 
 SmartCV only uses NLTK tools that work without downloading additional language data.
 
@@ -120,7 +122,8 @@ SmartCV/
 ├── requirements.txt     Python packages
 ├── pytest.ini           Test settings
 ├── .streamlit/          Theme and app settings
-├── modules/             Analysis code (parsing, NLP, scoring and charts)
+├── data/                Editable skills dictionary (skills.json)
+├── modules/             Analysis code (parsing, NLP, scoring, skills and charts)
 ├── pages/               One file for each app page
 ├── assets/              Logo
 ├── screenshots/         Screenshots of the running app
@@ -169,9 +172,23 @@ python -m pytest
 3. Open **Check the extracted text** to confirm that the file was read correctly.
 4. Paste a job description and select **Analyze**.
 5. Review the match score and which of the top 10 keywords your resume contains and which are missing.
-6. To try another job, replace only the job description. The resume is kept until you close or reload the app.
+6. Open **Skill Gap Analysis** to see the skill coverage, and the matched and missing skills by category.
+7. To try another job, replace only the job description. The resume is kept until you close or reload the app.
 
-The skill gap analysis and suggestions are planned for later milestones.
+Improvement suggestions are planned for a later milestone.
+
+### Adding your own skills
+
+Open `data/skills.json` and add a skill to a category. The list after each skill holds other ways to write it:
+
+```json
+"Databases": {
+  "PostgreSQL": ["Postgres"],
+  "MariaDB": []
+}
+```
+
+Save the file and reload the page. If the file contains a mistake, the app tells you what to check.
 
 ## Screenshots
 
@@ -195,6 +212,10 @@ The resume shown belongs to a fictional person.
 
 ![Table of the top 10 job keywords, marked as found or missing](screenshots/keyword_analysis.png)
 
+### Skill Gap Analysis
+
+![Skill Gap Analysis page with skill coverage, a category chart and lists of skills](screenshots/skill_analysis.png)
+
 ### About
 
 ![About page](screenshots/about.png)
@@ -207,9 +228,10 @@ SmartCV can currently:
 - Explain what to do when a file is empty, damaged, scanned, password protected or of the wrong type.
 - Reuse one resume with different job descriptions.
 - Estimate the text similarity between a resume and a job description as a percentage.
+- Find matched, missing and resume-only skills in eight categories, and calculate the skill coverage.
 - Find the top 10 keywords of a job description, count them, and highlight those missing from the resume.
 
-In the example above, the fictional resume is 32% similar to the job description and contains 6 of its 10 main keywords. It is missing "Energy", "Power BI", "machine learning" and "Git".
+In the example above, the fictional resume is 32% similar to the job description and contains 6 of its 10 main keywords. It covers 8 of the 17 skills in the job description, which is 47%. It is missing "Energy", "Power BI", "machine learning" and "Git".
 
 ## Limitations
 
@@ -217,7 +239,7 @@ In the example above, the fictional resume is 32% similar to the job description
 - The score compares words, not meaning, so it does not recognise synonyms or judge the quality of the experience.
 - Keywords are chosen by simple rules, so the list can include general words or a company name.
 - A synonym is not recognised as the same keyword, for example "ML" and "machine learning".
-- Rule-based skill matching can only find skills listed in the dictionary.
+- Rule-based skill matching can only find skills listed in the dictionary. It does not judge how well someone knows a skill, and it does not understand sentences such as "no Java needed".
 - Scanned resumes will not be readable, because SmartCV does not include optical character recognition (OCR).
 - Text inside Word text boxes is not read, and PDFs with several columns may be read in an unexpected order.
 - The first version is designed for English text.
