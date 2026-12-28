@@ -37,6 +37,16 @@ def test_short_inputs_show_errors_and_are_not_saved(page):
     assert page.session_state["resume_text"] == ""
 
 
+def test_keywords_are_compared_after_analyzing(page):
+    submit_pasted_text(page, "python " * 40, "Python, Git, " * 15)
+
+    table = page.dataframe[0].value
+    assert dict(zip(table["Keyword"], table["Status"])) == {
+        "Python": "Found",
+        "Git": "Missing",
+    }
+
+
 def test_valid_inputs_are_saved(page):
     submit_pasted_text(page, "python " * 40, "analyst " * 25)
 

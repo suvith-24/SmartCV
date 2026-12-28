@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from modules.keyword_extractor import MISSING, compare_keywords
 from modules.resume_parser import (
     MIN_JOB_WORDS,
     MIN_RESUME_WORDS,
@@ -81,6 +82,46 @@ def find_problems(resume_text: str, job_description: str) -> list[str]:
     return problems
 
 
+def show_keywords() -> None:
+    """Compare the main keywords of the saved job with the saved resume."""
+    st.header("Keyword analysis", divider="gray")
+    table = compare_keywords(saved.job_description, saved.resume_text)
+    if table.empty:
+        st.info("No keywords were found. Paste a more detailed job description.")
+        return
+
+    missing = table.loc[table["Status"] == MISSING, "Keyword"]
+    job_name = f"the {saved.job_title} job" if saved.job_title else "this job"
+    st.write(
+        f"Your resume contains **{len(table) - len(missing)} of the {len(table)}** "
+        f"main keywords for {job_name}."
+    )
+    if missing.empty:
+        st.success("No main keywords are missing.")
+    else:
+        badges = " ".join(f":orange-badge[{keyword}]" for keyword in missing)
+        st.markdown(f"**Missing keywords:** {badges}")
+
+    st.dataframe(
+        table.style.map(
+            lambda status: "background-color: #FEF3C7; color: #92400E"
+            if status == MISSING
+            else "background-color: #D1FAE5; color: #065F46",
+            subset=["Status"],
+        ),
+        hide_index=True,
+        width="stretch",
+    )
+    st.caption(
+        "Keywords are ranked by how often they appear in the job description. "
+        "For the ranking, a word inside a phrase, such as data in Data Analyst, "
+        "counts only towards the phrase. "
+        "Different forms of a word, such as report and reporting, count as the "
+        "same keyword. Only add a keyword if it describes something you have "
+        "really done."
+    )
+
+
 st.title("Resume Analyzer")
 st.write(
     "Add your resume and a job description. To try another job later, keep the "
@@ -111,7 +152,7 @@ with job_column:
         )
     )
 
-if st.button("Save resume and job", type="primary"):
+if st.button("Analyze", type="primary"):
     problems = find_problems(resume_text, job_description)
     if problems:
         for problem in problems:
@@ -122,7 +163,9 @@ if st.button("Save resume and job", type="primary"):
         saved.job_title = job_title.strip()
         saved.job_description = job_description
         st.success(
-            f"Saved. Resume: {count_words(resume_text)} words. "
-            f"Job description: {count_words(job_description)} words. "
-            "The analysis itself is added in the next milestones."
+            f"Analyzed a resume of {count_words(resume_text)} words and a job "
+            f"description of {count_words(job_description)} words."
         )
+
+if saved.resume_text and saved.job_description:
+    show_keywords()
