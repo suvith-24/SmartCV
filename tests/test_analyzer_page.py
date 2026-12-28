@@ -5,12 +5,14 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
+# Loading NLTK and Scikit-learn for the first time can take a while.
+TIMEOUT_SECONDS = 120
 PAGE = Path(__file__).resolve().parent.parent / "pages" / "1_Resume_Analyzer.py"
 
 
 @pytest.fixture
 def page():
-    return AppTest.from_file(str(PAGE), default_timeout=30).run()
+    return AppTest.from_file(str(PAGE), default_timeout=TIMEOUT_SECONDS).run()
 
 
 def submit_pasted_text(page, resume: str, job: str):
@@ -45,6 +47,13 @@ def test_keywords_are_compared_after_analyzing(page):
         "Python": "Found",
         "Git": "Missing",
     }
+
+
+def test_match_score_is_shown_after_analyzing(page):
+    submit_pasted_text(page, "python " * 40, "python " * 25)
+
+    assert not page.exception
+    assert any("100% similar" in text.value for text in page.markdown)
 
 
 def test_valid_inputs_are_saved(page):

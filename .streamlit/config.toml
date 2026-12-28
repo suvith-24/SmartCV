@@ -14,5 +14,9 @@ gatherUsageStats = false
 # Only accept connections from this computer, because resumes are private.
 address = "localhost"
 
+# Do not watch files for changes. Checking every NLTK and Scikit-learn file
+# makes the first analysis much slower. Restart the app after editing modules/.
+fileWatcherType = "none"
+
 # Largest resume a user can upload, in megabytes.
 maxUploadSize = 10

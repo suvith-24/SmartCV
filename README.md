@@ -2,7 +2,7 @@
 
 SmartCV is a local web application that compares a resume with a job description using Natural Language Processing (NLP) and Machine Learning techniques.
 
-> **Status: in development.** Milestones 1 to 3 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
+> **Status: in development.** Milestones 1 to 4 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
 
 ![SmartCV home page](screenshots/home.png)
 
@@ -49,7 +49,7 @@ Job seekers often send the same resume to many employers without knowing how wel
 | Project setup, Home page and About page | 1 | Done |
 | Resume upload (PDF, DOCX or pasted text) and job description input | 2 | Done |
 | Text preprocessing and keyword analysis | 3 | Done |
-| Match score with TF-IDF and cosine similarity | 4 | Planned |
+| Match score with TF-IDF and cosine similarity | 4 | Done |
 | Skill gap analysis | 5 | Planned |
 | Interactive dashboard | 6 | Planned |
 | Resume section analysis and recommendations | 7 | Planned |
@@ -70,7 +70,7 @@ Job seekers often send the same resume to many employers without knowing how wel
 
 ## How it works
 
-Steps 1 to 3 work today. The other steps are planned.
+Steps 1 to 4 work today. The other steps are planned.
 
 1. Extract the text from the resume and check that both texts are long enough.
 2. Clean the resume and job description text.
@@ -88,11 +88,11 @@ Used today:
 - **Stop word removal:** ignoring common words such as "the", and typical job advert words such as "candidate". You can edit the list in `modules/text_preprocessing.py`.
 - **Stemming:** reducing related words to a common form with NLTK's Porter stemmer. For example, "report" and "reporting" both become "report".
 - **Keyword extraction:** ranking terms by how often they appear. If two terms are tied, names such as Python come first. Two neighbouring words count as a phrase if they are repeated, or if both are written like names, as in "Power BI".
+- **TF-IDF:** turning each text into word weights with Scikit-learn. A word used often in a text weighs more, and a word that appears in both texts weighs less.
+- **Cosine similarity:** comparing the two sets of weights. The result is 0% if the texts share no words, and 100% if they use the same words in the same proportions.
 
 Planned:
 
-- **TF-IDF:** giving more weight to words that are distinctive in a text.
-- **Cosine similarity:** measuring how closely two TF-IDF vectors point in the same direction.
 - **Rule-based matching:** finding skills and resume sections with a transparent list of terms.
 
 SmartCV only uses NLTK tools that work without downloading additional language data.
@@ -120,7 +120,7 @@ SmartCV/
 ├── requirements.txt     Python packages
 ├── pytest.ini           Test settings
 ├── .streamlit/          Theme and app settings
-├── modules/             Analysis code (parsing, preprocessing and keywords)
+├── modules/             Analysis code (parsing, NLP, scoring and charts)
 ├── pages/               One file for each app page
 ├── assets/              Logo
 ├── screenshots/         Screenshots of the running app
@@ -154,6 +154,8 @@ streamlit run app.py
 
 The app opens at <http://localhost:8501>. Press `Ctrl+C` in the terminal to stop it.
 
+The first analysis after starting the app takes longer, because the NLP libraries have to load. If you edit a file in `modules/`, restart the app to see the change.
+
 To run the tests:
 
 ```powershell
@@ -166,10 +168,10 @@ python -m pytest
 2. Upload a PDF or DOCX resume, or choose **Paste text**.
 3. Open **Check the extracted text** to confirm that the file was read correctly.
 4. Paste a job description and select **Analyze**.
-5. Review which of the top 10 keywords your resume contains and which are missing.
+5. Review the match score and which of the top 10 keywords your resume contains and which are missing.
 6. To try another job, replace only the job description. The resume is kept until you close or reload the app.
 
-The match score, skill gap analysis and suggestions are planned for later milestones.
+The skill gap analysis and suggestions are planned for later milestones.
 
 ## Screenshots
 
@@ -184,6 +186,10 @@ The resume shown belongs to a fictional person.
 ### Resume Analyzer
 
 ![Resume Analyzer page with an uploaded resume and a job description](screenshots/resume_upload.png)
+
+### Match score
+
+![Match score shown as a circular progress indicator with an explanation](screenshots/match_score.png)
 
 ### Keyword analysis
 
@@ -200,13 +206,15 @@ SmartCV can currently:
 - Read text from PDF files and from DOCX headers, paragraphs and tables.
 - Explain what to do when a file is empty, damaged, scanned, password protected or of the wrong type.
 - Reuse one resume with different job descriptions.
+- Estimate the text similarity between a resume and a job description as a percentage.
 - Find the top 10 keywords of a job description, count them, and highlight those missing from the resume.
 
-In the example above, the fictional resume contains 6 of the 10 main keywords. It is missing "Energy", "Power BI", "machine learning" and "Git".
+In the example above, the fictional resume is 32% similar to the job description and contains 6 of its 10 main keywords. It is missing "Energy", "Power BI", "machine learning" and "Git".
 
 ## Limitations
 
-- The match score will measure text similarity. It will not be the probability of being hired.
+- The match score measures text similarity. It is not the probability of being hired.
+- The score compares words, not meaning, so it does not recognise synonyms or judge the quality of the experience.
 - Keywords are chosen by simple rules, so the list can include general words or a company name.
 - A synonym is not recognised as the same keyword, for example "ML" and "machine learning".
 - Rule-based skill matching can only find skills listed in the dictionary.

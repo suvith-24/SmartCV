@@ -8,7 +8,7 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 def test_home_page_loads():
-    app = AppTest.from_file(str(PROJECT_DIR / "app.py"), default_timeout=30).run()
+    app = AppTest.from_file(str(PROJECT_DIR / "app.py"), default_timeout=120).run()
 
     assert not app.exception
     assert app.title[0].value == "SmartCV"
@@ -16,7 +16,7 @@ def test_home_page_loads():
 
 def test_about_page_loads():
     page = PROJECT_DIR / "pages" / "5_About.py"
-    app = AppTest.from_file(str(page), default_timeout=30).run()
+    app = AppTest.from_file(str(page), default_timeout=120).run()
 
     assert not app.exception
     assert app.title[0].value == "About SmartCV"

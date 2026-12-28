@@ -17,7 +17,7 @@ STEPS = [
 ]
 
 # Milestones finished so far. Update this number after each one.
-COMPLETED_MILESTONE = 3
+COMPLETED_MILESTONE = 4
 
 # (feature, what it does, milestone in which it is built)
 FEATURES = [
@@ -67,7 +67,7 @@ def show_home() -> None:
 
     st.header("Good to know", divider="gray")
     st.write(
-        "The match score will be an estimate of **text similarity**. It is not "
+        "The match score is an estimate of **text similarity**. It is not "
         "the probability of being hired. Only add skills and experience to your "
         "resume that you genuinely have."
     )
