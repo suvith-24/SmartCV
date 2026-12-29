@@ -39,3 +39,12 @@ def test_page_handles_a_job_without_skills_or_keywords():
     messages = [message.value for message in page.info]
     assert "No known skills were found in the job description." in messages
     assert any("No keywords were found" in message for message in messages)
+
+
+def test_page_shows_suggestions_and_the_honesty_reminder():
+    page = open_page("Skills\nPython", "Python and Git")
+
+    assert "genuinely have" in page.warning[0].value
+    text = " ".join(item.value for item in page.markdown)
+    assert "Add relevant skills that you genuinely have" in text
+    assert "Add a section called Education" in text

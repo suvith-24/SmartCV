@@ -17,7 +17,7 @@ STEPS = [
 ]
 
 # Milestones finished so far. Update this number after each one.
-COMPLETED_MILESTONE = 6
+COMPLETED_MILESTONE = 7
 
 # (feature, what it does, milestone in which it is built)
 FEATURES = [

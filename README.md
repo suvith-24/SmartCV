@@ -2,7 +2,7 @@
 
 SmartCV is a local web application that compares a resume with a job description using Natural Language Processing (NLP) and Machine Learning techniques.
 
-> **Status: in development.** Milestones 1 to 6 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
+> **Status: in development.** Milestones 1 to 7 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
 
 ![SmartCV home page](screenshots/home.png)
 
@@ -52,7 +52,7 @@ Job seekers often send the same resume to many employers without knowing how wel
 | Match score with TF-IDF and cosine similarity | 4 | Done |
 | Skill gap analysis and skill coverage | 5 | Done |
 | Interactive dashboard and resume section detection | 6 | Done |
-| Section suggestions and resume recommendations | 7 | Planned |
+| Section suggestions and resume recommendations | 7 | Done |
 | PDF report and multiple job comparison | 8 | Planned |
 | Final design, testing and documentation | 9 | Planned |
 
@@ -69,8 +69,6 @@ Job seekers often send the same resume to many employers without knowing how wel
 | Testing | pytest |
 
 ## How it works
-
-All steps work today, except for the suggestions in step 7.
 
 1. Extract the text from the resume and check that both texts are long enough.
 2. Clean the resume and job description text.
@@ -91,6 +89,7 @@ All steps work today, except for the suggestions in step 7.
 - **Rule-based skill matching:** finding skills from a dictionary with regular expressions. Only whole names match, so "Java" is not found in "JavaScript". Capitals must match for names that are also everyday words, such as Go and Excel.
 - **Skill coverage:** the number of matched skills divided by the number of skills in the job description.
 - **Section detection:** finding resume sections by their headings, using an editable list in `modules/section_analyzer.py`.
+- **Rule-based suggestions:** each suggestion comes from a simple rule in `modules/recommendations.py`. For example, one rule looks for work experience without any numbers apart from dates.
 
 SmartCV only uses NLTK tools that work without downloading additional language data.
 
@@ -122,7 +121,7 @@ SmartCV/
 ├── pytest.ini           Test settings
 ├── .streamlit/          Theme and app settings
 ├── data/                Editable skills dictionary (skills.json)
-├── modules/             Analysis code (parsing, NLP, scoring, skills, sections and charts)
+├── modules/             Analysis code (parsing, NLP, scoring, skills, sections, suggestions and charts)
 ├── pages/               One file for each app page
 ├── assets/              Logo
 ├── screenshots/         Screenshots of the running app
@@ -171,10 +170,9 @@ python -m pytest
 3. Open **Check the extracted text** to confirm that the file was read correctly.
 4. Paste a job description and select **Analyze**.
 5. Review the **Analysis Dashboard**, which opens automatically. Point to a chart to see details.
-6. Open **Skill Gap Analysis** to explore the matched, missing and resume-only skills by category.
-7. To try another job, replace only the job description. The resume is kept until you close or reload the app.
-
-Improvement suggestions are planned for a later milestone.
+6. Read **How to improve your resume** at the bottom of the dashboard. Only follow suggestions that are true for you.
+7. Open **Skill Gap Analysis** to explore the matched, missing and resume-only skills by category.
+8. To try another job, replace only the job description. The resume is kept until you close or reload the app.
 
 ### Adding your own skills
 
@@ -207,6 +205,10 @@ The resume shown belongs to a fictional person.
 
 ![Analysis Dashboard with match score, skill coverage, keyword and skill charts, and resume sections](screenshots/dashboard.png)
 
+### Resume suggestions
+
+![Suggestions for improving the resume, sorted by priority](screenshots/recommendations.png)
+
 ### Skill Gap Analysis
 
 ![Skill Gap Analysis page with skill coverage, a category chart and lists of skills](screenshots/skill_analysis.png)
@@ -222,6 +224,7 @@ SmartCV can currently:
 - Read text from PDF files and from DOCX headers, paragraphs and tables.
 - Explain what to do when a file is empty, damaged, scanned, password protected or of the wrong type.
 - Show which of six common sections a resume contains.
+- Suggest practical improvements, without encouraging anyone to invent skills or experience.
 - Present all results in one dashboard with interactive charts.
 - Reuse one resume with different job descriptions.
 - Estimate the text similarity between a resume and a job description as a percentage.
@@ -240,6 +243,7 @@ In the example above, the fictional resume is 32% similar to the job description
 - Scanned resumes will not be readable, because SmartCV does not include optical character recognition (OCR).
 - Text inside Word text boxes is not read, and PDFs with several columns may be read in an unexpected order.
 - Resume sections are found by their headings, so a section with an unusual heading can be missed.
+- Suggestions follow general rules. They cannot judge how good the writing is or what a particular employer prefers.
 - The first version is designed for English text.
 
 ## Future improvements

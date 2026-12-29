@@ -7,6 +7,7 @@ from modules.charts import (
     create_keyword_chart,
     create_score_ring,
 )
+from modules.recommendations import IMPORTANT, OPTIONAL
 from modules.skill_analyzer import MATCHED, MISSING, SkillsFileError, load_skills
 from modules.ui import get_job_name, get_saved_texts, make_badges, show_chart
 
@@ -118,6 +119,27 @@ def show_sections(results) -> None:
     )
 
 
+def show_recommendations(results) -> None:
+    """Show the suggestions, with the important ones first."""
+    st.header("How to improve your resume", divider="gray")
+    st.warning(
+        "Only add skills, keywords and experience that you **genuinely have**. "
+        "Never invent qualifications. If a skill is missing, it can be a good "
+        "thing to learn next.",
+        icon=":material/verified_user:",
+    )
+    if not results.recommendations:
+        st.success("SmartCV has no suggestions for this resume and job.")
+
+    for priority in (IMPORTANT, OPTIONAL):
+        group = [item for item in results.recommendations if item.priority == priority]
+        if group:
+            st.subheader(priority)
+        for item in group:
+            with st.container(border=True):
+                st.markdown(f"**{item.title}**  \n{item.advice}")
+
+
 def main() -> None:
     st.title("Analysis Dashboard")
     resume_text, job_description = get_saved_texts()
@@ -146,6 +168,7 @@ def main() -> None:
         show_skills(results)
 
     show_sections(results)
+    show_recommendations(results)
 
 
 main()

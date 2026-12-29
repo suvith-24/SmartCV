@@ -2,7 +2,7 @@
 
 import pytest
 
-from modules.section_analyzer import find_sections
+from modules.section_analyzer import find_sections, split_sections
 
 
 def found(text: str) -> list[str]:
@@ -41,7 +41,17 @@ def test_different_heading_styles_are_found(line, expected):
         "Three years of experience in sales",
         "I have strong skills in Python",
         "Managed projects for the education department",
+        "Python, training, SQL",
     ],
 )
 def test_normal_sentences_are_not_headings(line):
     assert found(line) == []
+
+
+def test_text_is_assigned_to_its_section():
+    text = "Alex Morgan\nSkills: Python\nSQL\nEducation & Projects\nStatistics"
+    assert split_sections(text) == {
+        "Skills": "Python\nSQL",
+        "Education": "Statistics",
+        "Projects": "Statistics",
+    }
