@@ -57,7 +57,9 @@ def test_repeated_phrase_is_not_counted_twice():
 
 
 def test_number_of_keywords_is_limited():
-    text = "alpha, bravo, charlie, delta, echo, foxtrot, golf, hotel, india, juliet, kilo"
+    text = (
+        "alpha, bravo, charlie, delta, echo, foxtrot, golf, hotel, india, juliet, kilo"
+    )
     assert len(extract_keywords(text)) == 10
 
 
@@ -92,3 +94,8 @@ def test_short_word_does_not_match_inside_a_longer_word():
 @pytest.mark.parametrize("text", ["", "we are the", "2024 !!!"])
 def test_text_without_keywords_gives_an_empty_table(text):
     assert compare_keywords(text, "Python").empty
+
+
+def test_addresses_and_salaries_are_not_keywords():
+    text = "Use Python for $80k: https://www.example.com/a or me@example.com"
+    assert labels(text) == ["Python"]

@@ -5,7 +5,7 @@ import streamlit as st
 
 from modules.resume_parser import MIN_JOB_WORDS, clean_text, count_words
 from modules.skill_analyzer import SkillsFileError, load_skills
-from modules.ui import get_saved_resume
+from modules.ui import escape_markdown, get_saved_resume
 
 saved = st.session_state
 # Job titles and their descriptions. Every title can be used once.
@@ -21,9 +21,7 @@ def find_problem(title: str, description: str) -> str | None:
     if title in saved.comparison_jobs:
         return "You already added a job with this title. Use a different title."
     if count_words(description) < MIN_JOB_WORDS:
-        return (
-            f"The job description is too short. Add at least {MIN_JOB_WORDS} words."
-        )
+        return f"The job description is too short. Add at least {MIN_JOB_WORDS} words."
     return None
 
 
@@ -36,7 +34,7 @@ def show_job_form() -> None:
     if description and description not in saved.comparison_jobs.values():
         title = saved.get("job_title") or "Analyzed job"
         if title not in saved.comparison_jobs and st.button(
-            f"Add {title} from Resume Analyzer", icon=":material/add:"
+            f"Add {escape_markdown(title)} from Resume Analyzer", icon=":material/add:"
         ):
             saved.comparison_jobs[title] = description
             st.rerun()
@@ -69,9 +67,8 @@ def show_comparison(table: pd.DataFrame) -> None:
     if len(table) == 1:
         st.info("Add another job to compare them.")
     else:
-        st.write(
-            f"The text of your resume is most similar to **{table['Job title'][0]}**."
-        )
+        best_job = escape_markdown(table["Job title"][0])
+        st.write(f"The text of your resume is most similar to **{best_job}**.")
 
     percentage = {"min_value": 0, "max_value": 100, "format": "%.0f%%"}
     st.dataframe(
@@ -96,7 +93,7 @@ def show_job_list() -> None:
     """List the added jobs, with a button to remove each of them."""
     st.header("Your jobs", divider="gray")
     for title in list(saved.comparison_jobs):
-        with st.expander(title):
+        with st.expander(escape_markdown(title)):
             st.text(saved.comparison_jobs[title])
             if st.button("Remove", key=f"remove_{title}", icon=":material/delete:"):
                 del saved.comparison_jobs[title]

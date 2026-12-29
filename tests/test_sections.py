@@ -28,6 +28,7 @@ def test_all_sections_are_found():
         ("1. Education", ["Education"]),
         ("— Projects —", ["Projects"]),
         ("About me", ["Professional Summary"]),
+        ("W O R K E X P E R I E N C E", ["Work Experience"]),
     ],
 )
 def test_different_heading_styles_are_found(line, expected):
@@ -42,6 +43,7 @@ def test_different_heading_styles_are_found(line, expected):
         "I have strong skills in Python",
         "Managed projects for the education department",
         "Python, training, SQL",
+        "A B C D E",
     ],
 )
 def test_normal_sentences_are_not_headings(line):

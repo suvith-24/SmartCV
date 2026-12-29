@@ -11,6 +11,7 @@ from modules.resume_parser import (
     count_words,
     extract_text,
 )
+from modules.ui import escape_markdown
 
 UPLOAD = "Upload a file"
 PASTE = "Paste text"
@@ -34,7 +35,7 @@ def get_uploaded_resume() -> tuple[str, str]:
     if file is None:
         if saved.resume_text:
             st.info(
-                f"Using your saved resume ({saved.resume_source}). "
+                f"Using your saved resume ({escape_markdown(saved.resume_source)}). "
                 "Upload a file to replace it."
             )
         return saved.resume_text, saved.resume_source
@@ -45,7 +46,7 @@ def get_uploaded_resume() -> tuple[str, str]:
         st.error(str(error))
         return "", ""
 
-    st.success(f"Read {count_words(text)} words from {file.name}.")
+    st.success(f"Read {count_words(text)} words from {escape_markdown(file.name)}.")
     with st.expander("Check the extracted text"):
         st.text(text)
     return text, file.name
@@ -75,8 +76,7 @@ def find_problems(resume_text: str, job_description: str) -> list[str]:
         problems.append("Paste a job description.")
     elif count_words(job_description) < MIN_JOB_WORDS:
         problems.append(
-            "The job description is too short. "
-            f"Add at least {MIN_JOB_WORDS} words."
+            f"The job description is too short. Add at least {MIN_JOB_WORDS} words."
         )
     return problems
 

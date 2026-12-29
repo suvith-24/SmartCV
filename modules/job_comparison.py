@@ -20,7 +20,9 @@ COLUMNS = [
 ]
 
 
-def compare_jobs(resume_text: str, jobs: dict[str, str], skills: Skills) -> pd.DataFrame:
+def compare_jobs(
+    resume_text: str, jobs: dict[str, str], skills: Skills
+) -> pd.DataFrame:
     """Return one row for each job, with the highest match score first.
 
     `jobs` contains the job titles and their descriptions.

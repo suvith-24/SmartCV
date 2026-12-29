@@ -15,8 +15,8 @@ JOB_ADVERT_WORDS = {
     "desirable", "don", "duties", "e.g", "environment", "equivalent", "essential",
     "etc", "excellent", "experience", "experienced", "familiar", "familiarity",
     "full-time", "good", "great", "growing", "help", "hiring", "ideal", "ideally",
-    "important", "including", "job", "join", "key", "knowledge", "like", "looking",
-    "minimum", "month", "months", "need", "needed", "new", "nice", "offer",
+    "important", "including", "job", "jobs", "join", "key", "knowledge", "like",
+    "looking", "minimum", "month", "months", "need", "needed", "new", "nice", "offer",
     "opportunity",
     "part", "plus", "position", "preferred", "proficiency", "proficient", "proven",
     "provide", "qualification", "qualifications", "related", "relevant", "require",
@@ -44,6 +44,10 @@ _SENTENCE_END = re.compile(r"[\n:•]|[.!?](?=\s|$)")
 _SEPARATOR = re.compile(r"[,;()\[\]/|&–—]|\s-\s")
 
 
+# Web and email addresses say nothing about the job or the person's skills.
+_ADDRESS = re.compile(r"\S+@\S+|(?:https?://|www\.)\S+", re.IGNORECASE)
+
+
 @dataclass(frozen=True)
 class Word:
     """One useful word from a text."""
@@ -60,6 +64,7 @@ def get_word_groups(text: str) -> list[list[Word]]:
     For "Python and machine learning" the groups are [Python] and
     [machine, learning], so "machine learning" can be recognised as a phrase.
     """
+    text = _ADDRESS.sub(" ", text)
     text = text.replace("R&D", "research development")
     text = re.sub(r"['’]\w+", "", text)  # "company's" becomes "company"
 
@@ -86,9 +91,9 @@ def preprocess(text: str) -> list[str]:
 
 
 def _is_useful(token: str) -> bool:
-    """Reject stop words, plain numbers and single letters."""
+    """Reject stop words, numbers such as "2024" or "80k", and single letters."""
     word = token.lower()
-    if word in STOP_WORDS or word.isdigit():
+    if word in STOP_WORDS or word[0].isdigit():
         return False
     return len(word) > 1 or word in ONE_LETTER_WORDS
 

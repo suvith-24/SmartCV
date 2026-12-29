@@ -93,7 +93,7 @@ def show_dictionary(skills: Skills) -> None:
     with st.expander("Which skills can SmartCV find?"):
         st.write(
             "SmartCV looks for the skills below. To add your own, edit the file "
-            "data/skills.json and reload this page."
+            "data/skills.json, then open this page again from the sidebar."
         )
         for category, category_skills in skills.items():
             st.markdown(f"**{category}:** {', '.join(category_skills)}")

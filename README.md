@@ -2,8 +2,6 @@
 
 SmartCV is a local web application that compares a resume with a job description using Natural Language Processing (NLP) and Machine Learning techniques.
 
-> **Status: in development.** Milestones 1 to 8 of 9 are complete. All planned features work. Final design improvements, testing and documentation follow in milestone 9.
-
 ![SmartCV home page](screenshots/home.png)
 
 ## Contents
@@ -44,17 +42,16 @@ Job seekers often send the same resume to many employers without knowing how wel
 
 ## Features
 
-| Feature | Milestone | Status |
-| --- | :---: | --- |
-| Project setup, Home page and About page | 1 | Done |
-| Resume upload (PDF, DOCX or pasted text) and job description input | 2 | Done |
-| Text preprocessing and keyword analysis | 3 | Done |
-| Match score with TF-IDF and cosine similarity | 4 | Done |
-| Skill gap analysis and skill coverage | 5 | Done |
-| Interactive dashboard and resume section detection | 6 | Done |
-| Section suggestions and resume recommendations | 7 | Done |
-| PDF report and multiple job comparison | 8 | Done |
-| Final design, testing and documentation | 9 | Planned |
+- **Resume upload:** read PDF and DOCX files, or paste the text.
+- **Match score:** estimate how similar a resume and a job description are.
+- **Skill gap analysis:** list matched, missing and resume-only skills in eight categories.
+- **Keyword analysis:** find the top 10 keywords of a job and check them against the resume.
+- **Section check:** detect six common resume sections.
+- **Suggestions:** get practical ideas that never ask anyone to invent skills or experience.
+- **Interactive dashboard:** explore the results in Plotly charts.
+- **Job comparison:** compare one resume with several jobs.
+- **PDF report:** download the results, including charts.
+- **Clear messages:** know what to do if a file is empty, damaged, scanned or password protected.
 
 ## Technologies
 
@@ -98,73 +95,105 @@ SmartCV only uses NLTK tools that work without downloading additional language d
 
 ```mermaid
 flowchart LR
-    A[Resume] --> C[Text extraction]
-    C --> D[Preprocessing]
-    B[Job description] --> D
-    D --> E[Similarity score]
-    D --> F[Keyword analysis]
-    D --> G[Skill analysis]
-    C --> I[Section detection]
-    E --> H[Dashboard and PDF report]
-    I --> H
-    F --> H
-    G --> H
+    A[Resume file] --> B[Text extraction]
+    B --> R[Resume text]
+    R --> P[Preprocessing]
+    J[Job description] --> P
+    P --> S[Match score]
+    P --> K[Keyword analysis]
+    R --> G[Skill analysis]
+    J --> G
+    D[(Skills dictionary)] --> G
+    R --> C[Section detection]
+    S --> O[Dashboard, comparison and PDF report]
+    K --> O
+    G --> O
+    C --> O
+    K --> T[Suggestions]
+    G --> T
+    C --> T
+    T --> O
 ```
 
 ## Folder structure
 
 ```text
 SmartCV/
-├── app.py               Entry point, navigation and Home page
-├── requirements.txt     Python packages
-├── pytest.ini           Test settings
-├── .streamlit/          Theme and app settings
-├── data/                Editable skills dictionary (skills.json)
-├── modules/             Analysis code (parsing, NLP, scoring, skills, suggestions, charts and report)
-├── pages/               One file for each app page
-├── assets/              Logo
-├── screenshots/         Screenshots of the running app
-└── tests/               Automated tests
+├── app.py                       Entry point, navigation and Home page
+├── requirements.txt             Python packages
+├── pytest.ini                   Test settings
+├── .streamlit/config.toml       Theme and app settings
+├── data/
+│   └── skills.json              Editable skills dictionary
+├── modules/
+│   ├── resume_parser.py         Reads PDF and DOCX files
+│   ├── text_preprocessing.py    Tokenization, stop words and stemming
+│   ├── keyword_extractor.py     Finds and compares keywords
+│   ├── similarity.py            Calculates the match score
+│   ├── skill_analyzer.py        Finds and compares skills
+│   ├── section_analyzer.py      Finds resume sections
+│   ├── recommendations.py       Creates suggestions
+│   ├── analysis.py              Runs all analysis steps together
+│   ├── job_comparison.py        Compares several jobs
+│   ├── job_summary.py           Picks the main sentences of a job
+│   ├── report_generator.py      Creates the PDF report
+│   ├── charts.py                Plotly charts
+│   └── ui.py                    Display helpers shared by the pages
+├── pages/                       One file for each app page
+├── assets/                      Logo
+├── screenshots/                 Screenshots of the running app
+└── tests/                       Automated tests
 ```
 
 ## Installation
 
 You need [Python 3.12](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads).
 
+On Windows, run these commands in PowerShell. Use a folder with a short path, such as `C:\Projects`, because very long paths can stop Python packages from loading.
+
 ```powershell
 git clone https://github.com/suvith-24/SmartCV.git
 cd SmartCV
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-On macOS or Linux, create and activate the environment with:
+On macOS or Linux:
 
 ```bash
+git clone https://github.com/suvith-24/SmartCV.git
+cd SmartCV
 python3.12 -m venv .venv
-source .venv/bin/activate
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 ## Running the application
 
+On Windows:
+
 ```powershell
-streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+On macOS or Linux:
+
+```bash
+.venv/bin/python -m streamlit run app.py
 ```
 
 The app opens at <http://localhost:8501>. Press `Ctrl+C` in the terminal to stop it.
 
 The first analysis after starting the app takes longer, because the NLP libraries have to load. If you edit a file in `modules/`, restart the app to see the change.
 
-To run the tests:
+To run the tests, use the same Python with `-m pytest`. On Windows:
 
 ```powershell
-python -m pytest
+.\.venv\Scripts\python.exe -m pytest
 ```
 
 ## Example usage
 
-1. Open **Resume Analyzer** in the sidebar.
+1. Select **Analyze my resume** on the Home page.
 2. Upload a PDF or DOCX resume, or choose **Paste text**.
 3. Open **Check the extracted text** to confirm that the file was read correctly.
 4. Paste a job description and select **Analyze**.
@@ -187,13 +216,11 @@ Open `data/skills.json` and add a skill to a category. The list after each skill
 }
 ```
 
-Save the file and reload the page. If the file contains a mistake, the app tells you what to check.
+Save the file, then open any page from the sidebar to use the new skills. Do not reload the browser, because that clears your resume. If the file contains a mistake, the app tells you what to check.
 
 ## Screenshots
 
-All screenshots are taken from the running application. More are added as each page is completed.
-
-The resume shown belongs to a fictional person.
+All screenshots are taken from the running application. The resume shown belongs to a fictional person.
 
 ### Home
 
@@ -229,20 +256,21 @@ The resume shown belongs to a fictional person.
 
 ## Results and key capabilities
 
-SmartCV can currently:
+These are the results for the fictional resume in the screenshots, compared with three example jobs:
 
-- Read text from PDF files and from DOCX headers, paragraphs and tables.
-- Explain what to do when a file is empty, damaged, scanned, password protected or of the wrong type.
-- Show which of six common sections a resume contains.
-- Suggest practical improvements, without encouraging anyone to invent skills or experience.
-- Present all results in one dashboard with interactive charts.
-- Compare one resume with several job descriptions in a sortable table.
-- Export the results as a PDF report with charts.
-- Estimate the text similarity between a resume and a job description as a percentage.
-- Find matched, missing and resume-only skills in eight categories, and calculate the skill coverage.
-- Find the top 10 keywords of a job description, count them, and highlight those missing from the resume.
+| Job title | Match score | Skill coverage | Matched skills | Missing skills |
+| --- | :---: | :---: | :---: | :---: |
+| Data Analyst | 34% | 47% | 8 | 9 |
+| BI Developer | 23% | 44% | 4 | 5 |
+| Marketing Manager | 4% | 40% | 2 | 3 |
 
-In the example above, the fictional resume is 32% similar to the job description and contains 6 of its 10 main keywords. It covers 8 of the 17 skills in the job description, which is 47%, and has 5 of the 6 common sections. It is missing "Energy", "Power BI", "machine learning" and "Git".
+The resume belongs to a data analyst, and the data analyst job gets the highest scores. The marketing job shows why SmartCV reports two numbers: its skill coverage is 40% because it mentions only five known skills, while the match score shows that the texts have little in common.
+
+This is one example and not a scientific evaluation. For the data analyst job, SmartCV also:
+
+- Finds 6 of the 10 main keywords. "Energy", "Power BI", "machine learning" and "Git" are missing.
+- Finds 5 of the 6 common resume sections. Certifications are missing.
+- Gives five suggestions, sorted by priority.
 
 ## Limitations
 
@@ -251,12 +279,12 @@ In the example above, the fictional resume is 32% similar to the job description
 - Keywords are chosen by simple rules, so the list can include general words or a company name.
 - A synonym is not recognised as the same keyword, for example "ML" and "machine learning".
 - Rule-based skill matching can only find skills listed in the dictionary. It does not judge how well someone knows a skill, and it does not understand sentences such as "no Java needed".
-- Scanned resumes will not be readable, because SmartCV does not include optical character recognition (OCR).
+- Scanned resumes cannot be read, because SmartCV does not include optical character recognition (OCR).
 - Text inside Word text boxes is not read, and PDFs with several columns may be read in an unexpected order.
 - Resume sections are found by their headings, so a section with an unusual heading can be missed.
 - Suggestions follow general rules. They cannot judge how good the writing is or what a particular employer prefers.
 - The PDF report uses standard PDF fonts. Characters outside Western European alphabets are shown as "?".
-- The first version is designed for English text.
+- SmartCV is designed for English text.
 
 ## Future improvements
 

@@ -5,6 +5,11 @@ backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F1F5F4"
 textColor = "#1B2B34"
 font = "sans-serif"
+headingFontSizes = ["2.4rem", "1.6rem", "1.25rem"]
+
+[client]
+# Hide the developer options, such as the Deploy button.
+toolbarMode = "viewer"
 
 [browser]
 # Do not send usage statistics: SmartCV runs entirely on your machine.

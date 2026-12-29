@@ -65,6 +65,9 @@ def _get_sections_in_heading(line: str) -> list[str]:
     comes before a colon, as in "Skills: Python, SQL".
     """
     heading = line.split(":")[0].lower()
+    letters = heading.split()
+    if len(letters) > 3 and all(len(letter) == 1 for letter in letters):
+        return _get_sections_in_spaced_heading("".join(letters))
     if len(heading.split()) > MAX_HEADING_WORDS:
         return []
 
@@ -81,3 +84,12 @@ def _get_sections_in_heading(line: str) -> list[str]:
     if is_list and len(sections) < len(names):
         return []
     return sections
+
+
+def _get_sections_in_spaced_heading(heading: str) -> list[str]:
+    """Return the section for a heading written like "S K I L L S"."""
+    return [
+        section
+        for section, headings in SECTION_HEADINGS.items()
+        if heading in [name.replace(" ", "") for name in headings]
+    ]

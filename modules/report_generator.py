@@ -204,7 +204,9 @@ def _make_sections(sections: dict[str, bool]) -> list:
         f"<b>Found:</b> {', '.join(found) or 'None'}<br/>"
         f"<b>Not found:</b> {', '.join(missing) or 'None'}"
     )
-    return [KeepTogether([Paragraph("Resume sections", HEADING), Paragraph(text, BODY)])]
+    return [
+        KeepTogether([Paragraph("Resume sections", HEADING), Paragraph(text, BODY)])
+    ]
 
 
 def _make_recommendations(recommendations: list) -> list:
@@ -218,7 +220,8 @@ def _make_recommendations(recommendations: list) -> list:
     if not recommendations:
         story.append(Paragraph("SmartCV has no suggestions for this resume.", BODY))
     items = [
-        f"<b>{_clean(item.title)}</b> ({item.priority.lower()})<br/>{_clean(item.advice)}"
+        f"<b>{_clean(item.title)}</b> ({item.priority.lower()})<br/>"
+        f"{_clean(item.advice)}"
         for item in recommendations
     ]
     if items:

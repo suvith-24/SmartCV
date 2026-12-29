@@ -13,21 +13,41 @@ LOGO_PATH = Path(__file__).parent / "assets" / "logo.png"
 STEPS = [
     ("1. Add your resume", "Upload a PDF or DOCX file, or paste the text."),
     ("2. Paste a job description", "Copy it from any job advert you like."),
-    ("3. Review the results", "See your match score, skill gaps and suggestions."),
+    ("3. Review the results", "See your scores, skill gaps and suggestions."),
 ]
 
-# Milestones finished so far. Update this number after each one.
-COMPLETED_MILESTONE = 8
-
-# (feature, what it does, milestone in which it is built)
+# (icon, title, description) for each feature shown on the Home page.
 FEATURES = [
-    ("Resume upload", "Read text from PDF and DOCX files", 2),
-    ("Keyword analysis", "Find the job's most important terms", 3),
-    ("Match score", "Compare texts with TF-IDF and cosine similarity", 4),
-    ("Skill gap analysis", "List matched, missing and extra skills", 5),
-    ("Dashboard", "Explore the results in interactive charts", 6),
-    ("Recommendations", "Get honest, practical resume suggestions", 7),
-    ("PDF report and job comparison", "Export results and compare several jobs", 8),
+    (
+        "speed",
+        "Match score",
+        "See how similar your resume and the job description are.",
+    ),
+    (
+        "checklist",
+        "Skill gaps",
+        "Find matched and missing skills, sorted by category.",
+    ),
+    (
+        "key",
+        "Keywords",
+        "Check whether your resume uses the job's main terms.",
+    ),
+    (
+        "lightbulb",
+        "Suggestions",
+        "Get practical ideas that never ask you to invent anything.",
+    ),
+    (
+        "compare_arrows",
+        "Job comparison",
+        "Compare your resume with several jobs in one table.",
+    ),
+    (
+        "picture_as_pdf",
+        "PDF report",
+        "Download your results to read or print later.",
+    ),
 ]
 
 
@@ -37,39 +57,31 @@ def show_home() -> None:
     st.subheader("See how well your resume fits a job, and what to improve.")
     st.write(
         "SmartCV compares your resume with a job description using Natural "
-        "Language Processing. Everything runs on your own computer: no API "
-        "keys, no external datasets, and your resume is never sent anywhere."
+        "Language Processing. Everything runs on your own computer, so your resume "
+        "is never sent anywhere."
     )
+    if st.button("Analyze my resume", type="primary", icon=":material/description:"):
+        st.switch_page("pages/1_Resume_Analyzer.py")
 
     st.header("How it works", divider="gray")
-    for column, (title, description) in zip(st.columns(len(STEPS)), STEPS):
+    columns = st.columns(len(STEPS))
+    for column, (title, description) in zip(columns, STEPS):
         with column.container(border=True, height="stretch"):
-            st.markdown(f"**{title}**")
-            st.write(description)
+            st.markdown(f"**{title}**  \n{description}")
 
-    st.header("Features", divider="gray")
-    st.info(
-        "SmartCV is being built in milestones. Planned features appear in "
-        "the sidebar as they are finished."
-    )
-    st.table(
-        [
-            {
-                "Feature": name,
-                "What it does": description,
-                "Status": "Available"
-                if number <= COMPLETED_MILESTONE
-                else f"Planned (milestone {number})",
-            }
-            for name, description, number in FEATURES
-        ]
-    )
+    st.header("What you get", divider="gray")
+    # Use rows of three, so that the order also stays correct on a phone.
+    for start in range(0, len(FEATURES), 3):
+        row = FEATURES[start : start + 3]
+        for column, (icon, title, description) in zip(st.columns(3), row):
+            with column.container(border=True, height="stretch"):
+                st.markdown(f":material/{icon}: **{title}**  \n{description}")
 
     st.header("Good to know", divider="gray")
     st.write(
-        "The match score is an estimate of **text similarity**. It is not "
-        "the probability of being hired. Only add skills and experience to your "
-        "resume that you genuinely have."
+        "The match score is an estimate of **text similarity**. It is not the "
+        "probability of being hired. Only add skills and experience to your resume "
+        "that you genuinely have."
     )
 
 
@@ -78,7 +90,6 @@ def main() -> None:
     st.set_page_config(page_title="SmartCV", page_icon=str(LOGO_PATH), layout="wide")
     st.logo(str(LOGO_PATH), size="large")
 
-    # New pages are added to this list as each milestone is completed.
     page = st.navigation(
         [
             st.Page(show_home, title="Home", icon=":material/home:", default=True),

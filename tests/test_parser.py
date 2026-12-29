@@ -82,7 +82,9 @@ def test_unusable_files_give_a_clear_message(file_name, data, message):
 
 
 def test_clean_text_tidies_spacing_but_keeps_lines():
-    assert clean_text("  Pro\ufb01le \t text\n\n\n\nSkills ") == "Profile text\n\nSkills"
+    assert (
+        clean_text("  Pro\ufb01le \t text\n\n\n\nSkills ") == "Profile text\n\nSkills"
+    )
 
 
 def test_count_words_ignores_symbols():

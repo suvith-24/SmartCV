@@ -1,5 +1,7 @@
 """Small display helpers shared by the pages."""
 
+import re
+
 import streamlit as st
 
 # (badge color, icon) for each skill status
@@ -38,10 +40,15 @@ def get_saved_resume() -> str:
     return resume_text
 
 
+def escape_markdown(text: str) -> str:
+    """Show symbols such as * and $ as they are, not as formatting."""
+    return re.sub(r"([\\`*_{}\[\]()#+\-.!|~$:<>&])", r"\\\1", text)
+
+
 def get_job_name() -> str:
     """Return the job's name for use in a sentence."""
     job_title = st.session_state.get("job_title")
-    return f"the **{job_title}** job" if job_title else "this job"
+    return f"the **{escape_markdown(job_title)}** job" if job_title else "this job"
 
 
 def make_badges(names, status: str) -> str:
