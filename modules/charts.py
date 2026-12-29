@@ -59,12 +59,51 @@ def create_category_chart(counts: pd.DataFrame) -> go.Figure:
             textfont={"color": "white", "size": 15},
             hovertemplate=f"%{{y}}<br>{status}: %{{x}}<extra></extra>",
         )
+    _style_bar_chart(figure, row_count=len(counts), row_height=48)
+    return figure
+
+
+def create_keyword_chart(keywords: pd.DataFrame) -> go.Figure:
+    """Draw how often each keyword appears in the job description.
+
+    The color shows whether the keyword also appears in the resume.
+    """
+    figure = go.Figure()
+    for name, color, is_group in [
+        ("In your resume", STATUS_COLORS["Matched"], keywords["In resume"] > 0),
+        ("Missing", STATUS_COLORS["Missing"], keywords["In resume"] == 0),
+    ]:
+        rows = keywords[is_group]
+        figure.add_bar(
+            name=name,
+            x=rows["In job description"],
+            y=rows["Keyword"],
+            orientation="h",
+            marker_color=color,
+            text=rows["In job description"],
+            textposition="outside",
+            cliponaxis=False,
+            customdata=rows["In resume"],
+            hovertemplate=(
+                "%{y}<br>In job description: %{x}"
+                "<br>In your resume: %{customdata}<extra></extra>"
+            ),
+        )
+    _style_bar_chart(figure, row_count=len(keywords), row_height=36)
+    # Keep the ranking. Otherwise Plotly would group the bars by color.
+    figure.update_yaxes(categoryorder="array", categoryarray=keywords["Keyword"])
+    return figure
+
+
+def _style_bar_chart(figure: go.Figure, row_count: int, row_height: int) -> None:
+    """Give horizontal bar charts the same simple look."""
     figure.update_layout(
         barmode="stack",
         bargap=0.4,
-        height=90 + 48 * len(counts),
-        margin={"l": 5, "r": 5, "t": 5, "b": 5},
+        height=90 + row_height * row_count,
+        margin={"l": 5, "r": 25, "t": 5, "b": 5},
         font={"family": FONT, "size": 15, "color": TEXT_COLOR},
+        showlegend=True,
         legend={
             "orientation": "h",
             "x": 0,
@@ -82,4 +121,3 @@ def create_category_chart(counts: pd.DataFrame) -> go.Figure:
     figure.update_yaxes(
         autorange="reversed", automargin=True, ticksuffix="  ", fixedrange=True
     )
-    return figure

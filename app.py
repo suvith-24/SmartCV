@@ -17,7 +17,7 @@ STEPS = [
 ]
 
 # Milestones finished so far. Update this number after each one.
-COMPLETED_MILESTONE = 5
+COMPLETED_MILESTONE = 6
 
 # (feature, what it does, milestone in which it is built)
 FEATURES = [
@@ -86,6 +86,11 @@ def main() -> None:
                 "pages/1_Resume_Analyzer.py",
                 title="Resume Analyzer",
                 icon=":material/description:",
+            ),
+            st.Page(
+                "pages/2_Analysis_Dashboard.py",
+                title="Analysis Dashboard",
+                icon=":material/dashboard:",
             ),
             st.Page(
                 "pages/3_Skill_Gap_Analysis.py",

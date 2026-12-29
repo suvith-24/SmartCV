@@ -15,29 +15,24 @@ from modules.skill_analyzer import (
     count_by_category,
     load_skills,
 )
+from modules.ui import get_job_name, get_saved_texts, make_badges, show_chart
 
-# (status, heading, explanation, badge color, icon)
+# (status, heading, explanation)
 SKILL_GROUPS = [
     (
         MATCHED,
         "Matched",
         "In the job description and your resume",
-        "green",
-        ":material/check:",
     ),
     (
         MISSING,
         "Missing",
         "In the job description, but not in your resume",
-        "orange",
-        ":material/close:",
     ),
     (
         RESUME_ONLY,
         "Only in your resume",
         "Not mentioned in the job description",
-        "gray",
-        ":material/add:",
     ),
 ]
 
@@ -54,7 +49,7 @@ def show_summary(table: pd.DataFrame) -> None:
         border=True,
         help="The share of the job's skills that are also in your resume.",
     )
-    for column, (status, heading, *_) in zip(columns[1:], SKILL_GROUPS):
+    for column, (status, heading, _) in zip(columns[1:], SKILL_GROUPS):
         column.metric(heading, int(counts.get(status, 0)), border=True)
 
     if coverage is None:
@@ -65,7 +60,7 @@ def show_summary(table: pd.DataFrame) -> None:
     else:
         st.caption(
             "Skill coverage only looks at the skills in the list. The match score "
-            "on the Resume Analyzer page compares all words."
+            "on the Analysis Dashboard compares all words."
         )
 
 
@@ -74,7 +69,7 @@ def show_skill_lists(table: pd.DataFrame) -> None:
     st.header("Skills in detail", divider="gray")
     columns = st.columns(len(SKILL_GROUPS), gap="medium")
     for column, group in zip(columns, SKILL_GROUPS):
-        status, heading, explanation, color, icon = group
+        status, heading, explanation = group
         with column.container(border=True, height="stretch"):
             st.subheader(heading)
             st.caption(explanation)
@@ -82,9 +77,7 @@ def show_skill_lists(table: pd.DataFrame) -> None:
             if skills.empty:
                 st.write("None")
             for category, rows in skills.groupby("Category", sort=False):
-                badges = " ".join(
-                    f":{color}-badge[{icon} {skill}]" for skill in rows["Skill"]
-                )
+                badges = make_badges(rows["Skill"], status)
                 st.markdown(f"**{category}**  \n{badges}")
 
     if (table["Status"] == MISSING).any():
@@ -109,14 +102,7 @@ def show_dictionary(skills: Skills) -> None:
 def main() -> None:
     st.title("Skill Gap Analysis")
 
-    resume_text = st.session_state.get("resume_text", "")
-    job_description = st.session_state.get("job_description", "")
-    if not resume_text or not job_description:
-        st.info(
-            "Nothing to show yet. Open Resume Analyzer in the sidebar, add your "
-            "resume and a job description, then select Analyze."
-        )
-        return
+    resume_text, job_description = get_saved_texts()
 
     try:
         skills = load_skills()
@@ -124,9 +110,7 @@ def main() -> None:
         st.error(str(error))
         return
 
-    job_title = st.session_state.get("job_title")
-    job_name = f"the **{job_title}** job" if job_title else "this job"
-    st.write(f"How the skills in your resume compare with {job_name}.")
+    st.write(f"How the skills in your resume compare with {get_job_name()}.")
 
     table = compare_skills(resume_text, job_description, skills)
     show_summary(table)
@@ -134,12 +118,7 @@ def main() -> None:
     counts = count_by_category(table)
     if not counts.empty:
         st.header("Job skills by category", divider="gray")
-        st.plotly_chart(
-            create_category_chart(counts),
-            theme=None,
-            width="stretch",
-            config={"displayModeBar": False},
-        )
+        show_chart(create_category_chart(counts))
 
     show_skill_lists(table)
     show_dictionary(skills)

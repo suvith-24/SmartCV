@@ -2,7 +2,7 @@
 
 SmartCV is a local web application that compares a resume with a job description using Natural Language Processing (NLP) and Machine Learning techniques.
 
-> **Status: in development.** Milestones 1 to 5 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
+> **Status: in development.** Milestones 1 to 6 of 9 are complete. Sections below marked *planned* describe features that are not built yet.
 
 ![SmartCV home page](screenshots/home.png)
 
@@ -15,7 +15,7 @@ SmartCV is a local web application that compares a resume with a job description
 - [Technologies](#technologies)
 - [How it works](#how-it-works)
 - [NLP techniques](#nlp-techniques)
-- [Architecture](#architecture-planned)
+- [Architecture](#architecture)
 - [Folder structure](#folder-structure)
 - [Installation](#installation)
 - [Running the application](#running-the-application)
@@ -51,8 +51,8 @@ Job seekers often send the same resume to many employers without knowing how wel
 | Text preprocessing and keyword analysis | 3 | Done |
 | Match score with TF-IDF and cosine similarity | 4 | Done |
 | Skill gap analysis and skill coverage | 5 | Done |
-| Interactive dashboard | 6 | Planned |
-| Resume section analysis and recommendations | 7 | Planned |
+| Interactive dashboard and resume section detection | 6 | Done |
+| Section suggestions and resume recommendations | 7 | Planned |
 | PDF report and multiple job comparison | 8 | Planned |
 | Final design, testing and documentation | 9 | Planned |
 
@@ -70,7 +70,7 @@ Job seekers often send the same resume to many employers without knowing how wel
 
 ## How it works
 
-Steps 1 to 5 work today. The other steps are planned.
+All steps work today, except for the suggestions in step 7.
 
 1. Extract the text from the resume and check that both texts are long enough.
 2. Clean the resume and job description text.
@@ -82,8 +82,6 @@ Steps 1 to 5 work today. The other steps are planned.
 
 ## NLP techniques
 
-Used today:
-
 - **Tokenization:** splitting text into words with NLTK. Names such as C++, C#, .NET and Node.js stay in one piece.
 - **Stop word removal:** ignoring common words such as "the", and typical job advert words such as "candidate". You can edit the list in `modules/text_preprocessing.py`.
 - **Stemming:** reducing related words to a common form with NLTK's Porter stemmer. For example, "report" and "reporting" both become "report".
@@ -92,14 +90,13 @@ Used today:
 - **Cosine similarity:** comparing the two sets of weights. The result is 0% if the texts share no words, and 100% if they use the same words in the same proportions.
 - **Rule-based skill matching:** finding skills from a dictionary with regular expressions. Only whole names match, so "Java" is not found in "JavaScript". Capitals must match for names that are also everyday words, such as Go and Excel.
 - **Skill coverage:** the number of matched skills divided by the number of skills in the job description.
-
-Planned:
-
-- **Section detection:** finding common resume sections with a transparent list of headings.
+- **Section detection:** finding resume sections by their headings, using an editable list in `modules/section_analyzer.py`.
 
 SmartCV only uses NLTK tools that work without downloading additional language data.
 
-## Architecture (planned)
+## Architecture
+
+The PDF report is planned for milestone 8.
 
 ```mermaid
 flowchart LR
@@ -109,7 +106,9 @@ flowchart LR
     D --> E[Similarity score]
     D --> F[Keyword analysis]
     D --> G[Skill analysis]
+    C --> I[Section detection]
     E --> H[Dashboard and PDF report]
+    I --> H
     F --> H
     G --> H
 ```
@@ -123,7 +122,7 @@ SmartCV/
 ├── pytest.ini           Test settings
 ├── .streamlit/          Theme and app settings
 ├── data/                Editable skills dictionary (skills.json)
-├── modules/             Analysis code (parsing, NLP, scoring, skills and charts)
+├── modules/             Analysis code (parsing, NLP, scoring, skills, sections and charts)
 ├── pages/               One file for each app page
 ├── assets/              Logo
 ├── screenshots/         Screenshots of the running app
@@ -171,8 +170,8 @@ python -m pytest
 2. Upload a PDF or DOCX resume, or choose **Paste text**.
 3. Open **Check the extracted text** to confirm that the file was read correctly.
 4. Paste a job description and select **Analyze**.
-5. Review the match score and which of the top 10 keywords your resume contains and which are missing.
-6. Open **Skill Gap Analysis** to see the skill coverage, and the matched and missing skills by category.
+5. Review the **Analysis Dashboard**, which opens automatically. Point to a chart to see details.
+6. Open **Skill Gap Analysis** to explore the matched, missing and resume-only skills by category.
 7. To try another job, replace only the job description. The resume is kept until you close or reload the app.
 
 Improvement suggestions are planned for a later milestone.
@@ -204,13 +203,9 @@ The resume shown belongs to a fictional person.
 
 ![Resume Analyzer page with an uploaded resume and a job description](screenshots/resume_upload.png)
 
-### Match score
+### Analysis Dashboard
 
-![Match score shown as a circular progress indicator with an explanation](screenshots/match_score.png)
-
-### Keyword analysis
-
-![Table of the top 10 job keywords, marked as found or missing](screenshots/keyword_analysis.png)
+![Analysis Dashboard with match score, skill coverage, keyword and skill charts, and resume sections](screenshots/dashboard.png)
 
 ### Skill Gap Analysis
 
@@ -226,12 +221,14 @@ SmartCV can currently:
 
 - Read text from PDF files and from DOCX headers, paragraphs and tables.
 - Explain what to do when a file is empty, damaged, scanned, password protected or of the wrong type.
+- Show which of six common sections a resume contains.
+- Present all results in one dashboard with interactive charts.
 - Reuse one resume with different job descriptions.
 - Estimate the text similarity between a resume and a job description as a percentage.
 - Find matched, missing and resume-only skills in eight categories, and calculate the skill coverage.
 - Find the top 10 keywords of a job description, count them, and highlight those missing from the resume.
 
-In the example above, the fictional resume is 32% similar to the job description and contains 6 of its 10 main keywords. It covers 8 of the 17 skills in the job description, which is 47%. It is missing "Energy", "Power BI", "machine learning" and "Git".
+In the example above, the fictional resume is 32% similar to the job description and contains 6 of its 10 main keywords. It covers 8 of the 17 skills in the job description, which is 47%, and has 5 of the 6 common sections. It is missing "Energy", "Power BI", "machine learning" and "Git".
 
 ## Limitations
 
@@ -242,6 +239,7 @@ In the example above, the fictional resume is 32% similar to the job description
 - Rule-based skill matching can only find skills listed in the dictionary. It does not judge how well someone knows a skill, and it does not understand sentences such as "no Java needed".
 - Scanned resumes will not be readable, because SmartCV does not include optical character recognition (OCR).
 - Text inside Word text boxes is not read, and PDFs with several columns may be read in an unexpected order.
+- Resume sections are found by their headings, so a section with an unusual heading can be missed.
 - The first version is designed for English text.
 
 ## Future improvements

@@ -1,18 +1,17 @@
 """Tests for the Resume Analyzer page."""
 
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
-# Loading NLTK and Scikit-learn for the first time can take a while.
-TIMEOUT_SECONDS = 120
 PAGE = Path(__file__).resolve().parent.parent / "pages" / "1_Resume_Analyzer.py"
 
 
 @pytest.fixture
 def page():
-    return AppTest.from_file(str(PAGE), default_timeout=TIMEOUT_SECONDS).run()
+    return AppTest.from_file(str(PAGE), default_timeout=120).run()
 
 
 def submit_pasted_text(page, resume: str, job: str):
@@ -39,25 +38,12 @@ def test_short_inputs_show_errors_and_are_not_saved(page):
     assert page.session_state["resume_text"] == ""
 
 
-def test_keywords_are_compared_after_analyzing(page):
-    submit_pasted_text(page, "python " * 40, "Python, Git, " * 15)
+def test_valid_inputs_are_saved_and_open_the_dashboard(page):
+    # The dashboard is not available when a page is tested on its own.
+    with patch("streamlit.switch_page") as switch_page:
+        submit_pasted_text(page, "python " * 40, "analyst " * 25)
 
-    table = page.dataframe[0].value
-    assert dict(zip(table["Keyword"], table["Status"])) == {
-        "Python": "Found",
-        "Git": "Missing",
-    }
-
-
-def test_match_score_is_shown_after_analyzing(page):
-    submit_pasted_text(page, "python " * 40, "python " * 25)
-
-    assert not page.exception
-    assert any("100% similar" in text.value for text in page.markdown)
-
-
-def test_valid_inputs_are_saved(page):
-    submit_pasted_text(page, "python " * 40, "analyst " * 25)
+    switch_page.assert_called_once_with("pages/2_Analysis_Dashboard.py")
 
     assert not page.exception
     assert not page.error
