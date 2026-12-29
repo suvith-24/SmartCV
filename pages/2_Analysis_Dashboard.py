@@ -140,6 +140,18 @@ def show_recommendations(results) -> None:
                 st.markdown(f"**{item.title}**  \n{item.advice}")
 
 
+def show_download(report: bytes) -> None:
+    """Offer the PDF report."""
+    st.download_button(
+        "Download PDF report",
+        report,
+        file_name="smartcv_report.pdf",
+        mime="application/pdf",
+        type="primary",
+        icon=":material/download:",
+    )
+
+
 def main() -> None:
     st.title("Analysis Dashboard")
     resume_text, job_description = get_saved_texts()
@@ -155,9 +167,13 @@ def main() -> None:
         # NLTK and Scikit-learn are slow to load. Importing them here, not at the
         # top of the file, lets the page open quickly.
         from modules.analysis import analyze
+        from modules.report_generator import create_report
 
         results = analyze(resume_text, job_description, skills)
+        job_title = st.session_state.get("job_title", "")
+        report = create_report(results, job_description, job_title)
 
+    show_download(report)
     show_scores(results)
     show_score_explanation()
 

@@ -17,7 +17,7 @@ STEPS = [
 ]
 
 # Milestones finished so far. Update this number after each one.
-COMPLETED_MILESTONE = 7
+COMPLETED_MILESTONE = 8
 
 # (feature, what it does, milestone in which it is built)
 FEATURES = [
@@ -96,6 +96,11 @@ def main() -> None:
                 "pages/3_Skill_Gap_Analysis.py",
                 title="Skill Gap Analysis",
                 icon=":material/checklist:",
+            ),
+            st.Page(
+                "pages/4_Job_Comparison.py",
+                title="Job Comparison",
+                icon=":material/compare_arrows:",
             ),
             st.Page("pages/5_About.py", title="About", icon=":material/info:"),
         ]

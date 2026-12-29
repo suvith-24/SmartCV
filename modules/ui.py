@@ -26,6 +26,18 @@ def get_saved_texts() -> tuple[str, str]:
     return resume_text, job_description
 
 
+def get_saved_resume() -> str:
+    """Return the saved resume, or explain what to do and stop the page."""
+    resume_text = st.session_state.get("resume_text", "")
+    if not resume_text:
+        st.info(
+            "Add your resume first. Open Resume Analyzer in the sidebar, add your "
+            "resume and a job description, then select Analyze."
+        )
+        st.stop()
+    return resume_text
+
+
 def get_job_name() -> str:
     """Return the job's name for use in a sentence."""
     job_title = st.session_state.get("job_title")
